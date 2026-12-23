@@ -1,0 +1,20 @@
+name: Snapshot-Build
+on: workflow_dispatch
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 25
+      - run: |
+          sed -i 's/^minecraft_version=.*/minecraft_version=26.4-snapshot-10/' gradle.properties
+          sed -i 's/^fabric_api_version=.*/fabric_api_version=0.166.4+26.4/' gradle.properties
+          sed -i 's/^modmenu_version=.*/modmenu_version=22.0.0-alpha.6/' gradle.properties
+      - run: sh gradlew build
+      - uses: actions/upload-artifact@v4
+        with:
+          name: gamma-utils-snapshot-10
+          path: build/libs/*.jar
